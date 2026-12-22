@@ -1,1 +1,0 @@
-# thuat_toan_1
