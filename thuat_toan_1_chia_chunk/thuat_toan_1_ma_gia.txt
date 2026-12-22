@@ -1,0 +1,92 @@
+THUẬT TOÁN 1: CHIA CHUNK (algorithm: structure-v1)
+
+Đầu vào
+  Một file JSON là một LegalDocument đã duyệt, xuất từ web app thẩm định (tầng A của hợp đồng dữ liệu).
+  Các trường dùng: document_id, document_no, document_type, domains, legal_units, review.
+  Mỗi đơn vị (legal_units) có: unit_id, article, clause, point, title, content, effective_from,
+  effective_to, status, source_pages. Điều, Khoản, Điểm đã được tách sẵn trong cây; thuật toán không tách lại từ chữ.
+
+Đầu ra
+  Tập chunk ghi ra file JSONL (tầng B). Mỗi chunk không quá 512 token, đếm bằng bộ đếm bge-m3 trên heading + "\n" + text.
+  Các trường: chunk_id, version (= 1), supersedes (= null), document_id, document_no, document_type,
+  unit_ids, level, heading, text, domains, effective_from, effective_to, status, source_pages,
+  amended_by_unit (= null), algorithm (= "structure-v1").
+
+Tham số
+  GIỚI_HẠN = 512 token
+  NGƯỠNG_CÂU_DẪN = 100 token (câu dẫn của Khoản ngắn hơn ngưỡng này được chép vào heading của mỗi Điểm)
+  NGƯỠNG_TIẾT_NHỎ = 50 token (Tiết nhỏ hơn ngưỡng này được gộp với Tiết đứng sau)
+  NGƯỠNG_CHỖ_CÒN_LẠI = 120 token (nếu chỗ còn lại cho nội dung dưới 120 token thì bỏ câu dẫn khỏi heading)
+  Heading: "<loại> <số hiệu>, Điều n. Tiêu đề[, Khoản k][, Điểm x]"
+  Cấp (level): article (Điều nguyên), clause (Khoản nguyên), point (Điểm nguyên), mixed (phần cắt ra, phụ lục, tiết, đoạn)
+
+Các bước
+
+0. Cổng kiểm tra
+   0.1. Nếu không có khối review, hoặc review.units_exported khác review.units_total: dừng, báo lỗi.
+        Văn bản chưa duyệt không được chia.
+
+1. Với mỗi Điều (đơn vị có article, không có clause, không có point):
+   1.1. Tạo heading của Điều.
+   1.2. Nếu heading + nội dung Điều không quá 512 token: tạo chunk cấp article, unit_ids = [Điều]. Xong Điều này.
+   1.3. Nếu không: lấy các Khoản (đơn vị có clause, không có point) và các Điểm (đơn vị có point) của Điều.
+        Nếu Điều không có Khoản: chia nội dung theo bước 4, cấp mixed. Xong Điều này.
+
+2. Phần dẫn (dòng trước Khoản 1, nếu có):
+   2.1. Nếu Điều có Khoản: cắt phần dẫn theo bước 5, cấp mixed, heading = heading của Điều.
+
+3. Với mỗi Khoản:
+   3.1. Nếu heading Khoản + nội dung Khoản không quá 512 token: tạo chunk cấp clause, unit_ids = [Khoản]. Xong.
+   3.2. Nếu Khoản không có Điểm: chia nội dung theo bước 4, cấp mixed, unit_ids = [Khoản]. Xong.
+   3.3. Nếu Khoản có Điểm:
+        a. Câu dẫn = các dòng của Khoản trước dòng Điểm đầu tiên.
+        b. Nếu câu dẫn không quá 100 token: chép câu dẫn vào heading của mỗi Điểm (xuống dòng rồi ghi câu dẫn).
+        c. Nếu câu dẫn dài hơn 100 token: cắt câu dẫn theo bước 5, cấp mixed, unit_ids = [Khoản].
+        d. Với mỗi Điểm:
+           - Nếu heading Điểm + nội dung Điểm không quá 512 token: tạo chunk cấp point, unit_ids = [Điểm].
+           - Nếu không: nếu chỗ còn lại (512 - số token heading - 2) dưới 120 token thì heading chỉ giữ
+             "<Khoản>, Điểm x", bỏ câu dẫn. Sau đó chia nội dung Điểm theo bước 4, cấp mixed, unit_ids = [Điểm].
+
+4. Chia một đoạn nội dung có heading H (dùng khi Điều/Khoản/Điểm quá dài và không có đơn vị con để tách):
+   4.1. Tìm các điểm bắt đầu Tiết: mục (2.4.1), phần (I., II.), tiết (a1)), mẫu số, chỉ tiêu có (Mã số ...), Điều trích dẫn.
+   4.2. Nếu có ít hơn hai điểm bắt đầu Tiết: cắt đoạn theo bước 5, mỗi mảnh là một chunk cấp mixed với heading H.
+   4.3. Nếu có từ hai điểm bắt đầu trở lên: mỗi Tiết là một phần, heading = H + ", " + nhãn Tiết.
+        - Nếu heading + nội dung Tiết không quá 512 token: giữ Tiết.
+        - Nếu không: cắt Tiết theo bước 5.
+   4.4. Gộp Tiết nhỏ: nếu Tiết trước có dưới 50 token và Tiết đứng sau cũng là Tiết, gộp hai Tiết,
+        miễn là tổng (heading của Tiết trước + nội dung hai Tiết) không quá 512 token.
+
+5. Cắt một đoạn nội dung thành các mảnh, mỗi mảnh + heading không quá 512 token:
+   5.1. Tách đoạn thành dòng theo ký tự xuống dòng. Dòng nào không quá giới hạn thì giữ nguyên.
+   5.2. Dòng dài hơn giới hạn: tách thành câu (tại dấu chấm, chấm phẩy, hai chấm kèm khoảng trắng và chữ hoa,
+        số, hoặc gạch đầu dòng).
+   5.3. Câu vẫn dài hơn giới hạn: tìm khoảng trắng gần nhất trước giới hạn.
+        Nếu khoảng trắng đó nằm trong nửa sau của đoạn cắt thì cắt tại đó;
+        nếu không thì cắt đúng tại giới hạn (có thể cắt giữa từ, khi không có khoảng trắng phù hợp).
+   5.4. Ghép các mảnh liền nhau bằng ký tự xuống dòng, miễn là không vượt giới hạn.
+        Mảnh nào không ghép được với mảnh trước thì mở mảnh mới.
+   Giới hạn = 512 - số token của heading - 2.
+
+6. Phụ lục (đơn vị không có article):
+   6.1. Nếu heading "<loại> <số hiệu>, <tên phụ lục>" + nội dung không quá 512 token: chunk cấp mixed.
+   6.2. Nếu không: chia theo bước 4, cấp mixed.
+
+7. Đặt chunk_id:
+   - Chunk đầu tiên của một đơn vị: "<unit_id>@v1".
+   - Nếu một đơn vị được cắt thành nhiều chunk: "<unit_id>@v1#1", "<unit_id>@v1#2", ...
+   Đây là quy ước của thuật toán này, hợp đồng dữ liệu chưa quy định cho trường hợp cắt nhiều chunk.
+
+8. Ghi kết quả: mỗi chunk một dòng JSON, theo thứ tự đơn vị trong văn bản.
+
+Kiểm chứng (bộ kiểm tra test_thuat_toan_1.py)
+  - Mọi chunk có heading + text không quá 512 token.
+  - Mỗi chunk chỉ thuộc một Điều (mọi unit_ids cùng số Điều).
+  - Không mất chữ: mọi dòng nội dung của mỗi đơn vị đều nằm trong chunk của đơn vị đó, hoặc của đơn vị cha/con.
+    Riêng câu dẫn của Khoản được kiểm tra ở heading của các Điểm.
+  - Điểm có câu dẫn ngắn: heading của mọi chunk cấp point có câu dẫn đúng.
+  - Điều ngắn thành một chunk cấp article, heading đúng định dạng.
+  - Phụ lục: cấp mixed, heading có "Phụ lục".
+  - Tiết nhỏ dưới 50 token được gộp với Tiết sau khi tổng không vượt 512 token.
+  - Các trường cố định (version 1, supersedes null, amended_by_unit null, algorithm structure-v1) đúng.
+  - chunk_id là duy nhất.
+  - Văn bản chưa duyệt, hoặc xuất chưa đủ đơn vị, bị từ chối.

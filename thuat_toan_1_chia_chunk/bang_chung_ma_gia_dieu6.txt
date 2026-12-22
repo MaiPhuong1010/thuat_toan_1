@@ -1,0 +1,56 @@
+Bước 1.1: tiêu đề = 'Nghị định 254/2026/NĐ-CP, Điều 6. Đối tượng sử dụng hóa đơn điện tử'
+Bước 1.2: token(tiêu đề + nội dung Điều) = 3212 (giới hạn 512)
+  -> vượt, chuyển sang bước 1.3
+Bước 1.3: có 3 Khoản (đơn vị có sẵn trong cây đã duyệt), 16 Điểm
+
+Bước 3, Khoản 1: 4 Điểm, token(tiêu đề Khoản + nội dung) = 700
+  3.3a câu dẫn = '1. Đối tượng sử dụng hóa đơn điện tử gồm:'..., token = 11
+  3.3b câu dẫn <= 100 token -> chép vào tiêu đề của mỗi Điểm
+  3.3d Điểm a: token(tiêu đề + nội dung) = 110 -> tạo chunk cấp point
+  3.3d Điểm b: token(tiêu đề + nội dung) = 272 -> tạo chunk cấp point
+  3.3d Điểm c: token(tiêu đề + nội dung) = 254 -> tạo chunk cấp point
+  3.3d Điểm d: token(tiêu đề + nội dung) = 178 -> tạo chunk cấp point
+
+Bước 3, Khoản 2: 4 Điểm, token(tiêu đề Khoản + nội dung) = 755
+  3.3a câu dẫn = '2. Đối tượng cơ quan thuế cấp hóa đơn điện tử có mã của cơ q'..., token = 22
+  3.3b câu dẫn <= 100 token -> chép vào tiêu đề của mỗi Điểm
+  3.3d Điểm a: token(tiêu đề + nội dung) = 343 -> tạo chunk cấp point
+  3.3d Điểm b: token(tiêu đề + nội dung) = 374 -> tạo chunk cấp point
+  3.3d Điểm c: token(tiêu đề + nội dung) = 107 -> tạo chunk cấp point
+  3.3d Điểm d: token(tiêu đề + nội dung) = 78 -> tạo chunk cấp point
+
+Bước 3, Khoản 3: 8 Điểm, token(tiêu đề Khoản + nội dung) = 1806
+  3.3a câu dẫn = '3. Quy định về áp dụng hóa đơn điện tử, đối với một số trườn'..., token = 27
+  3.3b câu dẫn <= 100 token -> chép vào tiêu đề của mỗi Điểm
+  3.3d Điểm a: token(tiêu đề + nội dung) = 157 -> tạo chunk cấp point
+  3.3d Điểm b: token(tiêu đề + nội dung) = 242 -> tạo chunk cấp point
+  3.3d Điểm c: token(tiêu đề + nội dung) = 195 -> tạo chunk cấp point
+  3.3d Điểm d: token(tiêu đề + nội dung) = 511 -> tạo chunk cấp point
+  3.3d Điểm đ: token(tiêu đề + nội dung) = 93 -> tạo chunk cấp point
+  3.3d Điểm e: token(tiêu đề + nội dung) = 108 -> tạo chunk cấp point
+  3.3d Điểm g: token(tiêu đề + nội dung) = 670 -> vượt, chuyển sang bước 4
+     bước 4 -> mixed, token = 486
+     bước 4 -> mixed, token = 237
+  3.3d Điểm h: token(tiêu đề + nội dung) = 204 -> tạo chunk cấp point
+
+TRUY VẾT NGUỒN (đơn vị trong Điều này, lấy từ file đã duyệt):
+  ND254_2026_D6: trang nguồn [8, 9, 10, 11, 12, 13], độ tin cậy chắc
+  ND254_2026_D6_K1: trang nguồn [8, 9], độ tin cậy chắc
+  ND254_2026_D6_K2: trang nguồn [9, 10], độ tin cậy chắc
+  ND254_2026_D6_K3: trang nguồn [10, 11, 12, 13], độ tin cậy chắc
+  ND254_2026_D6_K1_a: trang nguồn [8], độ tin cậy chắc
+  ND254_2026_D6_K1_b: trang nguồn [8], độ tin cậy chắc
+  ND254_2026_D6_K1_c: trang nguồn [8], độ tin cậy chắc
+  ND254_2026_D6_K1_d: trang nguồn [8, 9], độ tin cậy chắc
+  ND254_2026_D6_K2_a: trang nguồn [9], độ tin cậy chắc
+  ND254_2026_D6_K2_b: trang nguồn [9, 10], độ tin cậy chắc
+  ND254_2026_D6_K2_c: trang nguồn [10], độ tin cậy chắc
+  ND254_2026_D6_K2_d: trang nguồn [10], độ tin cậy chắc
+  ND254_2026_D6_K3_a: trang nguồn [10], độ tin cậy chắc
+  ND254_2026_D6_K3_b: trang nguồn [10], độ tin cậy chắc
+  ND254_2026_D6_K3_c: trang nguồn [11], độ tin cậy chắc
+  ND254_2026_D6_K3_d: trang nguồn [11], độ tin cậy chắc
+  ND254_2026_D6_K3_đ: trang nguồn [11], độ tin cậy chắc
+  ND254_2026_D6_K3_e: trang nguồn [12], độ tin cậy chắc
+  ND254_2026_D6_K3_g: trang nguồn [12], độ tin cậy chắc
+  ND254_2026_D6_K3_h: trang nguồn [13], độ tin cậy chắc

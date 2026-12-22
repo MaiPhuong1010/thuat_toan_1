@@ -1,0 +1,26 @@
+CĂN CỨ THIẾT KẾ CỦA THUẬT TOÁN 1 (CHIA CHUNK)
+
+Lưu ý trước: đây là căn cứ thiết kế của nhóm, không phải căn cứ pháp lý. Thuật toán không quyết định nội dung luật. Nó chỉ quyết định cách cắt văn bản đã duyệt thành các đoạn để tìm kiếm.
+
+1. Vì sao cắt theo cấu trúc, không cắt theo số ký tự cố định
+- Nguồn: docs/architecture-proposal.md, dòng 60 (mục D3).
+- Độ dài các Điều rất khác nhau: khoảng 68% Điều dưới 512 token, nhưng Điều dài nhất có hơn 35.000 token. Cắt cố định sẽ làm vỡ Điều và tách rời các Khoản, Điểm liên quan.
+- Vì vậy nhóm chọn cắt theo đúng cấu trúc: Điều, rồi Khoản, Điểm, Tiết, Đoạn.
+
+2. Vì sao ngưỡng 512 token
+- Nguồn: docs/architecture-proposal.md, mục 4.8 (dòng 432 đến 438), và ADR-03 (dòng 1633).
+- Nhóm đã so ngưỡng này với 10 cách chia khác. Cách cắt theo cấu trúc, với giới hạn 512 token, cho kết quả truy xuất đúng Điều ở mức 64%, so với 22% của cắt cố định, và dùng ít hơn 46% token.
+- Mô hình bge-m3 nhận được đầu vào đến 8.192 token. Nhóm chọn 512 vì độ chính xác khi truy xuất, không phải vì mô hình không chạy được với đầu vào dài hơn.
+- Cần ghi rõ: ADR-03 đang ở trạng thái "Đề xuất (có số đo)", chưa phải quyết định chốt.
+
+3. Vì sao chỉ cắt xuống khi vượt giới hạn
+- Nguồn: docs/architecture-proposal.md, dòng 432 (quy tắc 1) và 433 (quy tắc 2).
+- Điều dưới 512 token giữ nguyên một chunk, để một điều luật không bị tách ra khi không cần thiết.
+
+4. Vì sao không tự tách lại cấu trúc từ chữ
+- Nguồn: docs/approved-data-format.md, và thuật toán chỉ đọc cây đơn vị đã được người duyệt xác nhận.
+- Nếu tự tách lại từ chữ, kết quả có thể khác với những gì người duyệt đã kiểm tra.
+
+5. Phần chưa có căn cứ đầy đủ
+- Chưa có tài liệu nào của nhóm giải thích vì sao câu dẫn ngắn hơn 100 token thì được chép vào tiêu đề của mỗi Điểm. Đây là lựa chọn của nhóm chị khi viết thuật toán. Cần nhóm xác nhận.
+- Chưa có tài liệu nào quy định ngưỡng 120 token cho phần còn lại và ngưỡng 50 token cho Tiết nhỏ. Đây cũng là lựa chọn của nhóm chị. Cần nhóm xác nhận.

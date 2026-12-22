@@ -1,0 +1,22 @@
+Bước 1.1: tiêu đề = 'Nghị định 254/2026/NĐ-CP, Điều 1. Phạm vi điều chỉnh'
+Bước 1.2: token(tiêu đề + nội dung Điều) = 563 (giới hạn 512)
+  -> vượt, chuyển sang bước 1.3
+Bước 1.3: có 2 Khoản (đơn vị có sẵn trong cây đã duyệt), 7 Điểm
+
+Bước 3, Khoản 1: 2 Điểm, token(tiêu đề Khoản + nội dung) = 204
+  3.1 -> không vượt, tạo chunk cấp clause
+
+Bước 3, Khoản 2: 5 Điểm, token(tiêu đề Khoản + nội dung) = 381
+  3.1 -> không vượt, tạo chunk cấp clause
+
+TRUY VẾT NGUỒN (đơn vị trong Điều này, lấy từ file đã duyệt):
+  ND254_2026_D1: trang nguồn [1, 2], độ tin cậy chắc
+  ND254_2026_D1_K1: trang nguồn [1], độ tin cậy chắc
+  ND254_2026_D1_K2: trang nguồn [1, 2], độ tin cậy chắc
+  ND254_2026_D1_K1_a: trang nguồn [1], độ tin cậy chắc
+  ND254_2026_D1_K1_b: trang nguồn [1], độ tin cậy chắc
+  ND254_2026_D1_K2_a: trang nguồn [2], độ tin cậy chắc
+  ND254_2026_D1_K2_b: trang nguồn [2], độ tin cậy chắc
+  ND254_2026_D1_K2_c: trang nguồn [2], độ tin cậy chắc
+  ND254_2026_D1_K2_d: trang nguồn [2], độ tin cậy chắc
+  ND254_2026_D1_K2_đ: trang nguồn [2], độ tin cậy chắc
